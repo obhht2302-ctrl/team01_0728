@@ -23,7 +23,8 @@ sample.txt
 jmlee.py
 aa.py
 bb.py
-main_jjye.py.venv/
+main_jjye.py
+.venv/
 __pycache__/
 *.pyc
 *.pyo
@@ -43,8 +44,3 @@ sample.txt
 .vscode/*
 !.vscode/
 !.vscode/settings.json
-
-# test
-jmlee.py
-ju.py
-bb.py
