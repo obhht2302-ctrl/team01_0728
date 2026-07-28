@@ -50,7 +50,7 @@ def render_features() -> None:
     with dashboard_column:
         with st.container(border=True):
             st.markdown("### 📊 쇼핑 데이터")
-            st.write("상품과 재고 현황을 테이블과 차트로 확인합니다.")
+            st.write("상품과 카테고리 현황을 테이블과 차트로 확인합니다.")
 
 
 def render_login_status() -> None:

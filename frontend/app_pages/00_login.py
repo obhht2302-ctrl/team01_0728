@@ -3,6 +3,7 @@ import streamlit as st
 
 from core.api_client import ApiConnectionError, ApiResponseError
 from core.auth import authenticate, get_current_user, is_logged_in, logout
+from core.config import MOCK_LOGIN_ID, MOCK_PASSWORD, USE_MOCK_AUTH
 from core.session import initialize_session
 
 
@@ -32,6 +33,11 @@ def render_login_form() -> None:
     with form_column:
         st.title("로그인")
         st.caption("쇼핑을 시작하려면 계정에 로그인해 주세요.")
+        if USE_MOCK_AUTH:
+            st.info(
+                f"임시 계정: 아이디 `{MOCK_LOGIN_ID}` / "
+                f"비밀번호 `{MOCK_PASSWORD}`"
+            )
 
         with st.form("login_form", clear_on_submit=False):
             login_id = st.text_input(

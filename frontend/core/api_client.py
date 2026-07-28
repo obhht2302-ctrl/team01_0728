@@ -7,6 +7,9 @@ from core.config import (
     API_TIMEOUT,
     HEALTH_ENDPOINT,
     LOGIN_ENDPOINT,
+    MOCK_LOGIN_ID,
+    MOCK_PASSWORD,
+    USE_MOCK_AUTH,
 )
 from core.session import get_access_token
 
@@ -89,6 +92,23 @@ def request(
 
 
 def login(login_id: str, password: str) -> dict[str, Any]:
+    if USE_MOCK_AUTH:
+        if login_id != MOCK_LOGIN_ID or password != MOCK_PASSWORD:
+            raise ApiResponseError(
+                "임시 로그인 아이디 또는 비밀번호가 올바르지 않습니다.",
+                401,
+            )
+
+        return {
+            "access_token": "mock-access-token",
+            "token_type": "bearer",
+            "user": {
+                "id": 1,
+                "username": MOCK_LOGIN_ID,
+                "email": "demo@example.com",
+            },
+        }
+
     # TODO(BACKEND): 요청 필드명이 email/username 등으로 확정되면 여기만 수정합니다.
     result = request(
         "POST",

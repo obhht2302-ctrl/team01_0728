@@ -2,7 +2,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from core.session import initialize_session
+from core.session import initialize_session, is_logged_in
 
 
 FRONTEND_DIR = Path(__file__).resolve().parent
@@ -31,6 +31,27 @@ signup_page = st.Page(
     title="회원가입",
     icon="✍️",
 )
+products_page = st.Page(
+    FRONTEND_DIR / "app_pages" / "03_products.py",
+    title="상품",
+    icon="🛍️",
+)
+cart_page = st.Page(
+    FRONTEND_DIR / "app_pages" / "04_cart.py",
+    title="장바구니",
+    icon="🛒",
+)
+dashboard_page = st.Page(
+    FRONTEND_DIR / "app_pages" / "05_dashboard.py",
+    title="대시보드",
+    icon="📊",
+)
 
-navigation = st.navigation([home_page, login_page, signup_page])
+pages = [home_page, products_page]
+if is_logged_in():
+    pages.extend([cart_page, dashboard_page])
+else:
+    pages.extend([login_page, signup_page])
+
+navigation = st.navigation(pages)
 navigation.run()
