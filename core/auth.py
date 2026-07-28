@@ -2,18 +2,13 @@
 
 from __future__ import annotations
 
-import hashlib
-import hmac
 import os
-import sqlite3
-from contextlib import closing
-from pathlib import Path
 
+import httpx
 import streamlit as st
 
 
-DB_PATH = Path(__file__).resolve().parent.parent / "users.db"
-PBKDF2_ITERATIONS = 600_000
+BACKEND_API_URL = os.getenv("BACKEND_API_URL", "http://127.0.0.1:8000").rstrip("/")
 
 
 def init_state(stored_loginout: str = "logout") -> None:
@@ -23,57 +18,44 @@ def init_state(stored_loginout: str = "logout") -> None:
     st.session_state.setdefault("user_name", "")
 
 
-def _connect() -> sqlite3.Connection:
-    connection = sqlite3.connect(DB_PATH)
-    connection.execute(
-        """
-        CREATE TABLE IF NOT EXISTS users (
-            user_id TEXT PRIMARY KEY,
-            password_hash BLOB NOT NULL,
-            salt BLOB NOT NULL,
-            name TEXT NOT NULL,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )
-        """
-    )
-    return connection
+def register_user(email: str, username: str, password: str) -> tuple[bool, str]:
+    """백엔드 API에 새 사용자를 등록합니다."""
+    email = email.strip().lower()
+    username = username.strip()
 
-
-def register_user(user_id: str, password: str, name: str) -> tuple[bool, str]:
-    """새 사용자를 저장하고 (성공 여부, 안내 문구)를 반환합니다."""
-    user_id = user_id.strip()
-    name = name.strip()
-
-    if not user_id or not password or not name:
-        return False, "ID, 비밀번호, 이름을 모두 입력해 주세요."
-    if len(user_id) < 4:
+    if not email or not username or not password:
+        return False, "이메일, ID, 비밀번호를 모두 입력해 주세요."
+    if len(username) < 4:
         return False, "ID는 4자 이상이어야 합니다."
     if len(password) < 6:
         return False, "비밀번호는 6자 이상이어야 합니다."
 
-    salt = os.urandom(16)
-    password_hash = hashlib.pbkdf2_hmac(
-        "sha256", password.encode("utf-8"), salt, PBKDF2_ITERATIONS
-    )
-
     try:
-        with closing(_connect()) as connection:
-            with connection:
-                connection.execute(
-                    """
-                    INSERT INTO users (user_id, password_hash, salt, name)
-                    VALUES (?, ?, ?, ?)
-                    """,
-                    (user_id, password_hash, salt, name),
-                )
-    except sqlite3.IntegrityError:
-        return False, "이미 사용 중인 ID입니다."
+        response = httpx.post(
+            f"{BACKEND_API_URL}/users/",
+            json={
+                "email": email,
+                "username": username,
+                "password": password,
+                "is_active": True,
+            },
+            timeout=5.0,
+        )
+    except httpx.RequestError:
+        return False, "백엔드 서버에 연결할 수 없습니다."
+
+    if response.status_code != 201:
+        try:
+            message = response.json().get("detail")
+        except (TypeError, ValueError):
+            message = None
+        return False, message or "회원가입에 실패했습니다."
 
     return True, "회원가입이 완료되었습니다. 로그인해 주세요."
 
 
 def login(user_id: str | None = None, password: str | None = None) -> bool:
-    """입력한 계정을 확인하고 로그인 상태를 갱신합니다."""
+    """백엔드 API에서 계정을 확인하고 로그인 상태를 갱신합니다."""
     user_id = (
         user_id
         if user_id is not None
@@ -85,30 +67,31 @@ def login(user_id: str | None = None, password: str | None = None) -> bool:
         else st.session_state.get("login_pwd_input", "")
     )
 
-    with closing(_connect()) as connection:
-        user = connection.execute(
-            """
-            SELECT password_hash, salt, name
-            FROM users
-            WHERE user_id = ?
-            """,
-            (user_id,),
-        ).fetchone()
-
-    if user is None:
+    try:
+        response = httpx.post(
+            f"{BACKEND_API_URL}/auth/login",
+            json={"login_id": user_id, "password": password},
+            timeout=5.0,
+        )
+    except httpx.RequestError:
         return False
 
-    stored_hash, salt, name = user
-    entered_hash = hashlib.pbkdf2_hmac(
-        "sha256", password.encode("utf-8"), salt, PBKDF2_ITERATIONS
-    )
-    if not hmac.compare_digest(stored_hash, entered_hash):
+    if response.status_code != 200:
+        return False
+
+    try:
+        user = response.json()["data"]["user"]
+        username = user["username"]
+    except (KeyError, TypeError, ValueError):
+        return False
+
+    if not isinstance(username, str) or not username:
         return False
 
     st.session_state.loginout = "login"
-    st.session_state.login_id = user_id
+    st.session_state.login_id = username
     st.session_state.login_pwd = ""
-    st.session_state.user_name = name
+    st.session_state.user_name = username
     return True
 
 

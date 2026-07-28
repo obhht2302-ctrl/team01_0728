@@ -11,6 +11,13 @@ class UserCreate(BaseModel):
     is_active: bool = True
 
 
+class LoginRequest(BaseModel):
+    """로그인 요청 데이터."""
+
+    login_id: str
+    password: str
+
+
 class User(TypedDict):
     id: int
     email: str

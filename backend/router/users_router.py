@@ -23,6 +23,9 @@ def create_user_endpoint(user: UserCreate) -> ApiResponse:
         is_active=user.is_active,
     )
 
+
+
+
     return ApiResponse(
         message="고객이 생성되었습니다.",
         data={"user": created_user},

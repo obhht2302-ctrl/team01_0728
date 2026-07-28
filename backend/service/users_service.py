@@ -71,6 +71,18 @@ def get_user_by_username(username: str) -> User | None:
     return None
 
 
+def authenticate_user(login_id: str, password: str) -> User | None:
+    """이메일 또는 아이디와 비밀번호가 일치하는 활성 회원을 반환합니다."""
+    normalized_login_id = login_id.strip()
+    user = get_user_by_email(normalized_login_id)
+    if user is None:
+        user = get_user_by_username(normalized_login_id)
+
+    if user is None or not user["is_active"] or user["password"] != password:
+        return None
+    return user
+
+
 def update_user(user_id: int, **changes: object) -> User | None:
     """회원의 전달된 필드만 수정합니다."""
     user = users.get(user_id)
