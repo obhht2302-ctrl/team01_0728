@@ -17,14 +17,15 @@ init_state()
 home_page = st.Page("app_pages/01_home.py", title="홈", icon="🏠", default=True)
 login_page = st.Page("app_pages/00_login.py", title="로그인", icon="🔐")
 signup_page = st.Page("app_pages/02_signup.py", title="회원가입", icon="📝")
+health_page = st.Page("app_pages/03_health.py", title="서버 점검", icon="🌤️")
 
 
 
 if st.session_state.loginout == "login":
     # 로그인 했을 때 나타날 항목
     pages = [
-        home_page
-
+        home_page,
+        health_page
     ]
 else:
     pages = [home_page, login_page, signup_page]
@@ -35,13 +36,14 @@ navigation = st.navigation(pages, position="hidden")
 with st.sidebar:
     st.page_link(home_page)
 
-    # 로그인 한 후에 어떤 페이지를 사이드바에 띄울지
     if st.session_state.loginout == "login":
         st.button("LOGOUT", on_click=logout, use_container_width=True)
-        
+        st.page_link(health_page)
     else:
         st.page_link(login_page)
         st.page_link(signup_page)
+
+        
         
 
 
