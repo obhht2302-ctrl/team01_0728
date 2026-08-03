@@ -5,7 +5,27 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.mypy_cache/
+students.txt
+student_records.txt
+sample.txt
 
+# VS Code 개인 설정
+.vscode/*
+!.vscode/
+!.vscode/settings.json
+
+# test
+jmlee.py
+aa.py
+bb.py
+main_jjye.py
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
 .env
 .env.*
 !.env.example

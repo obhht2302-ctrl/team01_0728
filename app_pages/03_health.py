@@ -10,7 +10,7 @@ st.title("서버 상태 확인")  # Streamlit 화면의 가장 큰 제목을 표
 if st.button("서버 상태 확인"):  # 버튼을 누른 순간에만 API 요청을 보냅니다.
     try:
         with st.spinner("서버 접속 중입니다."):
-            response = httpx.get(f"{API_BASE_URL}/health", timeout=5.0)  # 백엔드 health check API에 GET 요청을 보냅니다.
+            response = httpx.get(f"{API_BASE_URL}/users", timeout=5.0)  # 백엔드 health check API에 GET 요청을 보냅니다.
         st.write("Status Code:", response.status_code)  # HTTP 상태 코드를 화면에 표시합니다.
         st.json(response.json())  # JSON 응답을 접고 펼칠 수 있는 형태로 화면에 표시합니다.
     except httpx.ConnectError:  # 특정 예외가 발생했을 때 사용자에게 안내하거나 복구 동작을 수행합니다.
